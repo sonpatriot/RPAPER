@@ -1,0 +1,20 @@
+# Data files
+data/
+*.sq3
+*.sqlite
+mock_db.json
+
+# Dev Tools
+mock_server.js
+preview.html
+
+# PHP Config with secrets
+db_config.php
+
+# IDEs
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
