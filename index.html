@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rolling Paper Preview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Gaegu&family=Sunflower:wght@300;500;700&display=swap');
+        :root {
+            --paper-white: #ffffff;
+            --paper-yellow: #fef9c3;
+            --paper-blue: #dbeafe;
+            --paper-pink: #fce7f3;
+            --paper-green: #dcfce7;
+        }
+        body { font-family: 'Sunflower', sans-serif; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh; }
+        .handwriting { font-family: 'Gaegu', cursive; }
+        .paper-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transform: rotate(var(--rotation, 0deg));
+        }
+        .paper-card:hover { transform: scale(1.05) rotate(0deg) !important; z-index: 10; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        .bg-paper-white { background-color: var(--paper-white); }
+        .bg-paper-yellow { background-color: var(--paper-yellow); }
+        .bg-paper-blue { background-color: var(--paper-blue); }
+        .bg-paper-pink { background-color: var(--paper-pink); }
+        .bg-paper-green { background-color: var(--paper-green); }
+        .masonry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+    </style>
+</head>
+<body x-data="demoApp">
+    <nav class="bg-white bg-opacity-70 backdrop-blur-md py-4 px-6 flex justify-between items-center sticky top-0 z-50 border-b border-gray-200">
+        <h1 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600">Rolling Paper 💌</h1>
+        <button @click="formOpen = true" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2 rounded-full font-bold shadow-lg hover:scale-105 transition-transform">메세지 남기기</button>
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-8">
+        <div class="masonry-grid">
+            <template x-for="msg in messages" :key="msg.id">
+                <div @click="openMessage(msg)" :class="['paper-card p-6 rounded-lg', msg.color]" :style="`--rotation: ${msg.rotation}`">
+                    <p class="handwriting text-xl mb-4 text-gray-800 line-clamp-4" x-text="msg.content"></p>
+                    <div class="border-t border-black border-opacity-5 pt-3 flex justify-between items-center opacity-60">
+                        <span class="font-bold text-sm" x-text="msg.sender"></span>
+                        <span class="text-xs">방금 전</span>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div x-show="modalOpen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black bg-opacity-40 backdrop-blur-sm" x-cloak>
+        <div @click.away="modalOpen = false" class="w-full max-w-lg p-8 rounded-2xl shadow-2xl relative" :class="selected?.color || 'bg-white'">
+            <button @click="modalOpen = false" class="absolute top-4 right-4 text-gray-400">✕</button>
+            <p class="handwriting text-3xl leading-relaxed text-gray-800 mb-6" x-text="selected?.content"></p>
+            <div class="border-t border-black border-opacity-10 pt-4 text-right opacity-60">
+                <p class="font-bold text-lg" x-text="`From. ${selected?.sender}`"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div x-show="formOpen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-indigo-900 bg-opacity-30 backdrop-blur-md" x-cloak>
+        <div @click.away="formOpen = false" class="w-full max-w-xl bg-white p-8 rounded-2xl shadow-2xl">
+            <h2 class="text-2xl font-bold mb-6">따뜻한 한마디 남기기</h2>
+            <input type="text" x-model="newName" placeholder="보내는 분" class="w-full px-4 py-2 border rounded-lg mb-4 outline-none focus:ring-2 focus:ring-indigo-500">
+            <textarea x-model="newContent" rows="5" placeholder="내용을 입력하세요..." class="w-full px-4 py-2 border rounded-lg mb-4 outline-none focus:ring-2 focus:ring-indigo-500 handwriting text-xl"></textarea>
+            <div class="flex gap-2 mb-6">
+                <template x-for="c in ['bg-paper-white', 'bg-paper-yellow', 'bg-paper-blue', 'bg-paper-pink', 'bg-paper-green']">
+                    <button @click="newColor = c" :class="[c, newColor === c ? 'ring-2 ring-indigo-600' : '']" class="w-8 h-8 rounded-full border"></button>
+                </template>
+            </div>
+            <button @click="addMessage()" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-bold">보내기 ✨</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('demoApp', () => ({
+                messages: [
+                    { id: 1, sender: '민수', content: '생일 축하해! 항상 행복하길 바랄게.', color: 'bg-paper-yellow', rotation: '-2deg' },
+                    { id: 2, sender: '지은', content: '올해는 하고 싶은 일 다 이루는 한 해가 되었으면 좋겠어. 화이팅!', color: 'bg-paper-pink', rotation: '3deg' },
+                    { id: 3, sender: '팀장님', content: '그동안 고생 많으셨습니다. 새로운 시작을 응원합니다.', color: 'bg-paper-blue', rotation: '1.5deg' },
+                    { id: 4, sender: '익명', content: '당신은 정말 멋진 사람이에요. 자부심을 가지세요!', color: 'bg-paper-green', rotation: '-3.5deg' }
+                ],
+                modalOpen: false, formOpen: false, selected: null,
+                newName: '', newContent: '', newColor: 'bg-paper-white',
+                openMessage(m) { this.selected = m; this.modalOpen = true; },
+                addMessage() {
+                    if(!this.newContent) return;
+                    this.messages.unshift({
+                        id: Date.now(), sender: this.newName || '익명', content: this.newContent,
+                        color: this.newColor, rotation: (Math.random() * 6 - 3) + 'deg'
+                    });
+                    this.formOpen = false; this.newContent = ''; this.newName = '';
+                }
+            }))
+        })
+    </script>
+</body>
+</html>
